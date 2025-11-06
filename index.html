@@ -1,0 +1,339 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>❄️ 立冬惊喜 - 给最爱的你 ❄️</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Microsoft YaHei', 'Segoe UI', sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 雪花效果 */
+        .snowflake {
+            position: absolute;
+            color: white;
+            font-size: 20px;
+            opacity: 0.8;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+            }
+        }
+
+        /* 弹窗样式 */
+        .popup {
+            position: absolute;
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+            text-align: center;
+            min-width: 280px;
+            max-width: 320px;
+            border: 4px solid #ff6b6b;
+            animation: float 4s ease-in-out infinite;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-15px) scale(1.05); }
+        }
+
+        .popup:hover {
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        .message {
+            font-size: 18px;
+            color: #ff6b6b;
+            margin: 20px 0;
+            line-height: 1.6;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .ok-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ff8e8e);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(255,107,107,0.4);
+        }
+
+        .ok-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255,107,107,0.6);
+        }
+
+        .photo {
+            max-width: 240px;
+            max-height: 180px;
+            border-radius: 15px;
+            margin: 15px 0;
+            border: 3px solid #ff6b6b;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        /* 音乐播放器 */
+        .music-player {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.9);
+            padding: 10px 15px;
+            border-radius: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 2000;
+        }
+
+        .music-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #ff6b6b;
+        }
+
+        /* 最终消息样式 */
+        .final-message {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            text-align: center;
+        }
+
+        .final-message .message {
+            color: white;
+            font-size: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+    </style>
+</head>
+<body>
+    <!-- 雪花背景 -->
+    <div id="snow-container"></div>
+
+    <!-- 音乐播放器 -->
+    <div class="music-player">
+        <button class="music-btn" id="musicToggle">🎵</button>
+    </div>
+
+    <script>
+        // 温馨消息列表 - 在这里填入你想说的话！
+        const messages = [
+            "立冬快乐，我的宝贝！❄️",
+            "今天有想我吗？💭",
+            "记得多穿衣服，不要着凉了🧣",
+            "你是我生命中最温暖的阳光☀️",
+            "晚上早点休息，别熬夜🌙",
+            "要好好吃饭，不许减肥🍚",
+            "你笑起来的样子最好看😊",
+            "无论何时，我都在你身边🤗",
+            "期待下次见你，给你大大的拥抱🫂",
+            "爱你不是一时兴起，而是长久之计💝",
+            "要相信自己，你超棒的！🎉",
+            "累了就休息，我永远是你的依靠💪",
+            "和你在一起的每个季节都很温暖🌷",
+            "你是我最珍贵的礼物🎁",
+            "每一天都比前一天更爱你❤️",
+            "要记得按时吃饭哦🍽️",
+            "你在我心里是最特别的存在🌟",
+            "冬天来了，春天还会远吗？🌺",
+            "想和你一起看今年的第一场雪🌨️",
+            "你是我所有的温柔和浪漫💫"
+        ];
+
+        // 照片配置 - 可以使用网络图片链接
+        const photos = [
+            "https://images.unsplash.com/photo-1518568814500-bf0f8d125f46?w=300", // 示例图片1
+            "https://images.unsplash.com/photo-1518495973542-4542c06a5843?w=300", // 示例图片2
+            "https://images.unsplash.com/photo-1459411552884-841db9b3cc2a?w=300"  // 示例图片3
+        ];
+
+        // 替换成你们的照片！
+        // const photos = [
+        //     "https://你的图床地址/photo1.jpg",
+        //     "https://你的图床地址/photo2.jpg", 
+        //     "https://你的图床地址/photo3.jpg"
+        // ];
+
+        let popupCount = 0;
+        const maxPopups = 15;
+        let audioContext;
+        let backgroundMusic;
+
+        // 创建雪花
+        function createSnowflakes() {
+            const container = document.getElementById('snow-container');
+            const snowflakes = ['❄️', '💠', '✨', '⭐'];
+
+            for (let i = 0; i < 30; i++) {
+                const snowflake = document.createElement('div');
+                snowflake.className = 'snowflake';
+                snowflake.textContent = snowflakes[Math.floor(Math.random() * snowflakes.length)];
+                snowflake.style.left = Math.random() * 100 + 'vw';
+                snowflake.style.animationDuration = (Math.random() * 5 + 5) + 's';
+                snowflake.style.animationDelay = Math.random() * 5 + 's';
+                snowflake.style.opacity = Math.random() * 0.7 + 0.3;
+                snowflake.style.fontSize = (Math.random() * 10 + 15) + 'px';
+                container.appendChild(snowflake);
+            }
+        }
+
+        // 播放背景音乐
+        function initMusic() {
+            // 使用免费的浪漫音乐链接
+            backgroundMusic = new Audio('https://example.com/your-romantic-music.mp3');
+            backgroundMusic.volume = 0.3;
+            backgroundMusic.loop = true;
+
+            // 注意：由于浏览器策略，需要用户交互后才能播放音乐
+            document.getElementById('musicToggle').addEventListener('click', function() {
+                if (backgroundMusic.paused) {
+                    backgroundMusic.play();
+                    this.textContent = '🔊';
+                } else {
+                    backgroundMusic.pause();
+                    this.textContent = '🎵';
+                }
+            });
+        }
+
+        // 创建弹窗
+        function createPopup() {
+            if (popupCount >= maxPopups) {
+                setTimeout(showFinalMessage, 1000);
+                return;
+            }
+
+            const message = messages[Math.floor(Math.random() * messages.length)];
+            const showPhoto = Math.random() < 0.25 && photos.length > 0;
+
+            const popup = document.createElement('div');
+            popup.className = 'popup';
+
+            // 随机位置，确保在可视区域内
+            const x = Math.random() * (window.innerWidth - 350);
+            const y = Math.random() * (window.innerHeight - 300);
+            popup.style.left = Math.max(50, x) + 'px';
+            popup.style.top = Math.max(50, y) + 'px';
+
+            let content = `<div class="message">${message}</div>`;
+
+            if (showPhoto) {
+                const photo = photos[Math.floor(Math.random() * photos.length)];
+                content = `<img src="${photo}" class="photo" alt="我们的回忆"><br>${content}`;
+            }
+
+            content += `<button class="ok-btn" onclick="closePopup(this)">确定 💖</button>`;
+
+            popup.innerHTML = content;
+            document.body.appendChild(popup);
+
+            popupCount++;
+        }
+
+        // 关闭弹窗
+        function closePopup(button) {
+            const popup = button.parentElement;
+            popup.style.animation = 'float 0.5s ease-out forwards';
+            popup.style.opacity = '0';
+            popup.style.transform = 'scale(0.5)';
+
+            setTimeout(() => {
+                popup.remove();
+                // 短暂延迟后创建下一个弹窗
+                setTimeout(createPopup, 300);
+            }, 500);
+        }
+
+        // 显示最终消息
+        function showFinalMessage() {
+            const finalPopup = document.createElement('div');
+            finalPopup.className = 'popup final-message';
+            finalPopup.style.left = '50%';
+            finalPopup.style.top = '50%';
+            finalPopup.style.transform = 'translate(-50%, -50%)';
+            finalPopup.style.zIndex = '9999';
+            finalPopup.style.maxWidth = '450px';
+            finalPopup.style.animation = 'none';
+
+            finalPopup.innerHTML = `
+                <div style="padding: 30px;">
+                    <div class="message">
+                        ❤️ 立冬快乐，我的宝贝！ ❤️<br><br>
+                        在这个寒冷的季节里，<br>
+                        我想告诉你：<br><br>
+                        你是我生命中最温暖的阳光，<br>
+                        每一天都因为有你而变得特别。<br><br>
+                        愿这个冬天，<br>
+                        我的爱能像温暖的围巾一样，<br>
+                        永远包裹着你，给你温暖。<br><br>
+                        <strong>永远爱你！ 💕</strong>
+                    </div>
+                    <button class="ok-btn" onclick="this.parentElement.parentElement.remove()" 
+                            style="margin-top: 25px; background: rgba(255,255,255,0.2); border: 2px solid white;">
+                        谢谢你的爱 💝
+                    </button>
+                </div>
+            `;
+
+            document.body.appendChild(finalPopup);
+        }
+
+        // 开始惊喜
+        function startSurprise() {
+            createSnowflakes();
+            initMusic();
+
+            // 显示第一个弹窗
+            setTimeout(() => {
+                createPopup();
+            }, 1500);
+
+            // 提示点击播放音乐
+            setTimeout(() => {
+                alert('点击右上角的音乐图标开启背景音乐哦！🎵');
+            }, 500);
+        }
+
+        // 页面加载后开始
+        window.addEventListener('load', startSurprise);
+
+        // 确保页面在移动设备上正常显示
+        window.addEventListener('resize', function() {
+            document.querySelectorAll('.popup').forEach(popup => {
+                if (parseInt(popup.style.left) + 350 > window.innerWidth) {
+                    popup.style.left = '50px';
+                }
+                if (parseInt(popup.style.top) + 300 > window.innerHeight) {
+                    popup.style.top = '50px';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+    
